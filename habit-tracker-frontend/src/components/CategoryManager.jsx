@@ -31,7 +31,7 @@ export const CategoryManager = ({ categories, onCategoryChange }) => {
   return (
     <div className="card">
       <h4 className="card-title">Категории</h4>
-      <form onSubmit={handleCreate} className="form-row">
+      <form onSubmit={handleCreate} className="category-form-row">
         <input
           type="text"
           value={newCategoryName}

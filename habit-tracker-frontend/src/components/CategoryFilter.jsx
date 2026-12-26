@@ -3,25 +3,29 @@
     return <div className="muted">Загружаем категории...</div>;
   }
 
-  const buttonStyle = (isActive) => ({
-    padding: '6px 12px',
-    cursor: 'pointer',
-    border: '1px solid #d1d5db',
-    borderRadius: '16px',
-    backgroundColor: isActive ? '#2563eb' : '#fff',
-    color: isActive ? '#fff' : '#1f2937',
-  });
-
   return (
     <div className="category-filter">
-      <button onClick={() => onSelectCategory(null)} style={buttonStyle(selectedCategory === null)}>
+      <button
+        type="button"
+        onClick={() => onSelectCategory(null)}
+        className={`filter-pill${selectedCategory === null ? ' active' : ''}`}
+      >
         Все
       </button>
-      <button onClick={() => onSelectCategory('null')} style={buttonStyle(selectedCategory === 'null')}>
+      <button
+        type="button"
+        onClick={() => onSelectCategory('null')}
+        className={`filter-pill${selectedCategory === 'null' ? ' active' : ''}`}
+      >
         Без категории
       </button>
       {categories?.map((cat) => (
-        <button key={cat._id} onClick={() => onSelectCategory(cat._id)} style={buttonStyle(selectedCategory === cat._id)}>
+        <button
+          type="button"
+          key={cat._id}
+          onClick={() => onSelectCategory(cat._id)}
+          className={`filter-pill${selectedCategory === cat._id ? ' active' : ''}`}
+        >
           {cat.name}
         </button>
       ))}

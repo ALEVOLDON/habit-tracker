@@ -5,6 +5,22 @@ import { notificationService } from '../notificationService';
 
 const HabitContext = createContext();
 
+const mergeHabit = (prevHabit, updatedHabit) => {
+  const prevCatId =
+    typeof prevHabit.categoryId === 'string' ? prevHabit.categoryId : prevHabit.categoryId?._id;
+  const preservedCategory =
+    typeof updatedHabit.categoryId === 'string' && updatedHabit.categoryId === prevCatId
+      ? prevHabit.categoryId
+      : updatedHabit.categoryId;
+
+  return {
+    ...prevHabit,
+    ...updatedHabit,
+    categoryId: preservedCategory,
+  };
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
 export const useHabits = () => {
   const context = useContext(HabitContext);
   if (context === undefined) {
@@ -25,7 +41,7 @@ export const HabitProvider = ({ children }) => {
       } else {
         setHabits([]);
       }
-    } catch (err) {
+    } catch {
       notificationService.error('Не удалось загрузить список привычек.');
     }
   }, [execute]);
@@ -38,7 +54,7 @@ export const HabitProvider = ({ children }) => {
         notificationService.success('Привычка успешно добавлена!');
         return newHabit;
       }
-    } catch (err) {
+    } catch {
       notificationService.error('Не удалось добавить привычку.');
     }
   }, [execute]);
@@ -48,7 +64,7 @@ export const HabitProvider = ({ children }) => {
       await execute(() => api.deleteHabit(habitId));
       setHabits((prevHabits) => prevHabits.filter((habit) => habit._id !== habitId));
       notificationService.success('Привычка удалена.');
-    } catch (err) {
+    } catch {
       notificationService.error('Не удалось удалить привычку.');
     }
   }, [execute]);
@@ -58,11 +74,11 @@ export const HabitProvider = ({ children }) => {
       const updatedHabit = await execute(() => api.updateHabit(habitId, habitData));
       if (updatedHabit) {
         setHabits((prevHabits) =>
-          prevHabits.map((habit) => (habit._id === habitId ? updatedHabit : habit))
+          prevHabits.map((habit) => (habit._id === habitId ? mergeHabit(habit, updatedHabit) : habit))
         );
         notificationService.success('Привычка обновлена.');
       }
-    } catch (err) {
+    } catch {
       notificationService.error('Не удалось обновить привычку.');
     }
   }, [execute]);
@@ -72,11 +88,11 @@ export const HabitProvider = ({ children }) => {
       const updatedHabit = await execute(() => api.checkHabit(habitId));
       if (updatedHabit) {
         setHabits((prevHabits) =>
-          prevHabits.map((habit) => (habit._id === habitId ? updatedHabit : habit))
+          prevHabits.map((habit) => (habit._id === habitId ? mergeHabit(habit, updatedHabit) : habit))
         );
         notificationService.success('Готово! Так держать!');
       }
-    } catch (err) {
+    } catch {
       notificationService.error('Не удалось отметить привычку.');
     }
   }, [execute]);

@@ -1,8 +1,8 @@
 export const notificationService = {
   success(message) {
-    console.log(`? ${message}`);
+    console.log(`[OK] ${message}`);
   },
   error(message) {
-    console.error(`? ${message}`);
+    console.error(`[ERROR] ${message}`);
   },
 };

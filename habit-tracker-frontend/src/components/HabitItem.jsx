@@ -66,7 +66,7 @@ export const HabitItem = ({ habit }) => {
               {habit.frequency === 'weekly' ? 'Еженедельно' : 'Ежедневно'}
               {habit.categoryId && habit.categoryId.name ? ` · ${habit.categoryId.name}` : ''}
               {typeof percentage === 'number' ? ` · Прогресс ${percentage}%` : ''}
-              {typeof streak === 'number' ? ` · Стик ${streak}` : ''}
+              {typeof streak === 'number' ? ` · Стрик ${streak}` : ''}
             </div>
             <div className="habit-meta">
               <span className={`badge ${doneToday ? 'badge-success' : 'badge-muted'}`}>

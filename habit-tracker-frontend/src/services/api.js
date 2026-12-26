@@ -34,7 +34,7 @@ apiClient.interceptors.response.use(
 
 export const api = {
   async getHabits() {
-    const response = await apiClient.get('/habits');
+    const response = await apiClient.get('/habits', { params: { limit: 100 } });
     return Array.isArray(response.data) ? response.data : response.data.habits || [];
   },
 

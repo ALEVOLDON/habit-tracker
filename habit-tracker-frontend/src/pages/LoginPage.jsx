@@ -14,7 +14,7 @@ const LoginPage = () => {
     e.preventDefault();
     try {
       await execute(() => login({ email, password }));
-      navigate('/');
+      navigate('/app');
     } catch (err) {
       console.error('Login failed', err);
     }

@@ -20,13 +20,24 @@ const DashboardPage = () => {
     try {
       const data = await api.getCategories();
       setCategories(data);
+      return data;
     } catch (err) {
       console.error('Failed to load categories', err);
       setCategories([]);
+      return [];
     } finally {
       setIsLoadingCategories(false);
     }
   }, []);
+
+  const handleCategoryChange = useCallback(async () => {
+    const updatedCategories = await loadCategories();
+    setSelectedCategory((prev) => {
+      if (!prev || prev === 'null') return prev;
+      return updatedCategories.some((cat) => cat._id === prev) ? prev : null;
+    });
+    fetchHabits();
+  }, [loadCategories, fetchHabits]);
 
   useEffect(() => {
     fetchHabits();
@@ -62,7 +73,7 @@ const DashboardPage = () => {
 
       <HabitList habits={filteredHabits} isLoading={isLoading} error={error} />
 
-      <CategoryManager categories={categories} onCategoryChange={() => loadCategories()} />
+      <CategoryManager categories={categories} onCategoryChange={handleCategoryChange} />
     </div>
   );
 };

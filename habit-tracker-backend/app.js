@@ -23,10 +23,18 @@ const limiter = rateLimit({
 });
 
 // CORS configuration
+const allowedOrigins = [
+  process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/+$/, '') : null,
+  process.env.NODE_ENV !== 'production' ? 'http://localhost:5173' : null
+].filter(Boolean);
+
 const corsOptions = {
-  origin: process.env.NODE_ENV === 'production' 
-    ? process.env.FRONTEND_URL 
-    : 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
@@ -60,7 +68,9 @@ app.use((err, req, res, next) => {
 
 // Подключение к базе данных
 if (process.env.NODE_ENV !== 'test') {
-  mongoose.connect(process.env.MONGO_URI).then(() => {
+  mongoose.connect(process.env.MONGO_URI, {
+    serverSelectionTimeoutMS: 10000
+  }).then(() => {
     console.log('MongoDB connected');
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

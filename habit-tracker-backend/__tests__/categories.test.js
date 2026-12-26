@@ -184,6 +184,21 @@ describe('Category Routes', () => {
       expect(response.status).toBe(400);
       expect(response.body.message).toBe('Category with this name already exists');
     });
+
+    it('should ignore unauthorized fields such as userId on update', async () => {
+      const otherUserId = new mongoose.Types.ObjectId();
+      const response = await request(app)
+        .patch(`/api/categories/${categoryId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          name: 'Wellness',
+          userId: otherUserId
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.name).toBe('Wellness');
+      expect(response.body.userId).toBe(userId.toString());
+    });
   });
 
   describe('DELETE /api/categories/:id', () => {

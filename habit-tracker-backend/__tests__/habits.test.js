@@ -90,6 +90,44 @@ describe('Habits API', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.title).toBe('Updated Habit');
+      expect(response.body.stats).toBeDefined();
+    });
+
+    it('should validate habit update data', async () => {
+      const habit = await Habit.create({
+        userId,
+        title: 'Test Habit',
+        frequency: 'daily'
+      });
+
+      const response = await request(app)
+        .patch(`/api/habits/${habit._id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          frequency: 'invalid'
+        });
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('PATCH /api/habits/:id/check', () => {
+    it('should mark habit completed today and include stats', async () => {
+      const habit = await Habit.create({
+        userId,
+        title: 'Test Habit',
+        frequency: 'daily'
+      });
+
+      const today = new Date().toISOString().split('T')[0];
+      const response = await request(app)
+        .patch(`/api/habits/${habit._id}/check`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.progress).toContain(today);
+      expect(response.body.stats).toBeDefined();
+      expect(response.body.stats.completed).toBe(1);
     });
   });
 

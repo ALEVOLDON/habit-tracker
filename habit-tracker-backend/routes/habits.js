@@ -7,7 +7,29 @@ const { body, validationResult } = require('express-validator');
 
 const router = express.Router();
 
+// Helper to attach 30-day stats to a habit document
+const attachStats = (habit) => {
+  const today = new Date().toISOString().split('T')[0];
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  return {
+    ...habit.toObject(),
+    stats: habit.getStats(thirtyDaysAgo, today)
+  };
+};
+
 // Validation middleware
+const validateCategoryId = async (value, { req }) => {
+  if (!value) return true;
+  if (!mongoose.Types.ObjectId.isValid(value)) {
+    throw new Error('Category not found');
+  }
+  const category = await Category.findOne({ _id: value, userId: req.user.userId });
+  if (!category) {
+    throw new Error('Category not found');
+  }
+  return true;
+};
+
 const validateHabit = [
   body('title')
     .trim()
@@ -18,14 +40,22 @@ const validateHabit = [
     .withMessage('Frequency must be either daily or weekly'),
   body('categoryId')
     .optional({ nullable: true })
-    .custom(async (value, { req }) => {
-      if (!value) return true;
-      const category = await Category.findOne({ _id: value, userId: req.user.userId });
-      if (!category) {
-        throw new Error('Category not found');
-      }
-      return true;
-    })
+    .custom(validateCategoryId)
+];
+
+const validateHabitUpdate = [
+  body('title')
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Title must be between 1 and 100 characters'),
+  body('frequency')
+    .optional()
+    .isIn(['daily', 'weekly'])
+    .withMessage('Frequency must be either daily or weekly'),
+  body('categoryId')
+    .optional({ nullable: true })
+    .custom(validateCategoryId)
 ];
 
 // Get all user habits with filtering and sorting
@@ -187,24 +217,33 @@ router.post('/', auth, validateHabit, async (req, res) => {
 });
 
 // Update habit
-router.patch('/:id', auth, async (req, res) => {
+router.patch('/:id', auth, validateHabitUpdate, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ message: errors.array()[0].msg });
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid habit ID' });
+  }
+
   try {
     const updates = {};
-    if (req.body.title) updates.title = req.body.title;
-    if (req.body.frequency) updates.frequency = req.body.frequency;
+    if (req.body.title !== undefined) updates.title = req.body.title;
+    if (req.body.frequency !== undefined) updates.frequency = req.body.frequency;
     if ('categoryId' in req.body) updates.categoryId = req.body.categoryId || null;
 
     const habit = await Habit.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
-      updates,
-      { new: true }
+      { $set: updates },
+      { new: true, runValidators: true }
     );
 
     if (!habit) {
       return res.status(404).json({ message: 'Habit not found' });
     }
 
-    res.json(habit);
+    res.json(attachStats(habit));
   } catch (err) {
     console.error('Error updating habit:', err);
     res.status(500).json({ message: 'Server error' });
@@ -213,9 +252,14 @@ router.patch('/:id', auth, async (req, res) => {
 
 // Mark habit as completed
 router.patch('/:id/check', auth, async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid habit ID' });
+  }
+
   try {
     const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-    const habit = await Habit.findOne({ _id: req.params.id, userId: req.user.userId });
+    const habit = await Habit.findOne({ _id: req.params.id, userId: req.user.userId })
+      .populate('categoryId', 'name color');
 
     if (!habit) {
       return res.status(404).json({ message: 'Habit not found' });
@@ -226,7 +270,7 @@ router.patch('/:id/check', auth, async (req, res) => {
       await habit.save();
     }
 
-    res.json(habit);
+    res.json(attachStats(habit));
   } catch (err) {
     console.error('Error updating habit:', err);
     res.status(500).json({ message: 'Server error' });

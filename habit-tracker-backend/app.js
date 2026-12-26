@@ -13,6 +13,9 @@ dotenv.config();
 
 const app = express();
 
+// Trust first proxy (e.g. Render) so rate limiting uses the real client IP
+app.set('trust proxy', 1);
+
 // Rate limiting configuration
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes

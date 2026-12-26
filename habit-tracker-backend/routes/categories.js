@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const Habit = require('../models/Habit');
 const auth = require('../middleware/auth');
@@ -6,9 +7,22 @@ const { body, validationResult } = require('express-validator');
 
 const router = express.Router();
 
-// Validation middleware
+// Validation middleware for creating a category
 const validateCategory = [
   body('name')
+    .trim()
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Name must be between 1 and 50 characters'),
+  body('color')
+    .optional()
+    .matches(/^#[0-9A-F]{6}$/i)
+    .withMessage('Color must be a valid hex color code')
+];
+
+// Validation middleware for partial category updates
+const validateCategoryUpdate = [
+  body('name')
+    .optional()
     .trim()
     .isLength({ min: 1, max: 50 })
     .withMessage('Name must be between 1 and 50 characters'),
@@ -62,18 +76,26 @@ router.post('/', auth, validateCategory, async (req, res) => {
 });
 
 // Update category
-router.patch('/:id', auth, validateCategory, async (req, res) => {
+router.patch('/:id', auth, validateCategoryUpdate, async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ message: errors.array()[0].msg });
   }
 
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid category ID' });
+  }
+
   try {
+    const updates = {};
+    if (req.body.name !== undefined) updates.name = req.body.name;
+    if (req.body.color !== undefined) updates.color = req.body.color;
+
     // Проверяем уникальность имени для пользователя
-    if (req.body.name) {
+    if (updates.name) {
       const existingCategory = await Category.findOne({
         userId: req.user.userId,
-        name: req.body.name,
+        name: updates.name,
         _id: { $ne: req.params.id }
       });
 
@@ -84,8 +106,8 @@ router.patch('/:id', auth, validateCategory, async (req, res) => {
 
     const category = await Category.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
-      { $set: req.body },
-      { new: true }
+      { $set: updates },
+      { new: true, runValidators: true }
     );
 
     if (!category) {
@@ -101,6 +123,10 @@ router.patch('/:id', auth, validateCategory, async (req, res) => {
 
 // Delete category
 router.delete('/:id', auth, async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid category ID' });
+  }
+
   try {
     const category = await Category.findOneAndDelete({
       _id: req.params.id,

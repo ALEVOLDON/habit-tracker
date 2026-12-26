@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useEffect } from 'react';
 import { useAsync } from '../hooks/useAsync';
+import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 
 export const CategoryItem = ({ category, onUpdate, onDelete }) => {
@@ -7,6 +8,7 @@ export const CategoryItem = ({ category, onUpdate, onDelete }) => {
   const [name, setName] = useState(category.name);
   const { execute: performUpdate, isLoading: isUpdating } = useAsync();
   const { execute: performDelete, isLoading: isDeleting } = useAsync();
+  const { t } = useLanguage();
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -32,13 +34,13 @@ export const CategoryItem = ({ category, onUpdate, onDelete }) => {
   };
 
   const handleDelete = async () => {
-    if (window.confirm(`Удалить категорию "${category.name}"? Привычки останутся без категории.`)) {
+    if (window.confirm(t('category.confirmDelete', { name: category.name }))) {
       try {
         await performDelete(() => api.deleteCategory(category._id));
         onDelete(category._id);
       } catch (err) {
         console.error('Failed to delete category', err);
-        alert('Не удалось удалить категорию.');
+        alert(t('category.deleteError'));
       }
     }
   };
@@ -62,12 +64,15 @@ export const CategoryItem = ({ category, onUpdate, onDelete }) => {
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
           disabled={isUpdating}
+          className="category-edit-input"
         />
       ) : (
-        <span onClick={() => setIsEditing(true)} className="clickable">{category.name}</span>
+        <span onClick={() => setIsEditing(true)} className="clickable category-name">{category.name}</span>
       )}
       <div className="category-actions">
-        <button onClick={handleDelete} disabled={isDeleting || isUpdating} className="danger">Удалить</button>
+        <button type="button" onClick={handleDelete} disabled={isDeleting || isUpdating} className="danger">
+          {t('category.delete')}
+        </button>
       </div>
     </li>
   );

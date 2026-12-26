@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { HabitItem } from './HabitItem';
+import { LanguageProvider } from '../context/LanguageContext';
 
 vi.mock('../context/HabitContext', () => ({
   useHabits: () => ({
@@ -11,11 +12,38 @@ vi.mock('../context/HabitContext', () => ({
   }),
 }));
 
+const renderWithLang = (ui) => render(<LanguageProvider>{ui}</LanguageProvider>);
+
 describe('HabitItem', () => {
-  it('renders habit title, category, stats, and completion badge', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('renders habit in English by default', () => {
     const today = new Date().toISOString().split('T')[0];
     const habit = {
       _id: '1',
+      title: 'Drink water',
+      frequency: 'daily',
+      categoryId: { _id: 'cat1', name: 'Health', color: '#4CAF50' },
+      progress: [today],
+      stats: { percentage: 80, streak: 5 },
+    };
+
+    renderWithLang(<HabitItem habit={habit} />);
+
+    expect(screen.getByText('Drink water')).toBeInTheDocument();
+    expect(screen.getByText(/Health/)).toBeInTheDocument();
+    expect(screen.getByText(/Progress 80%/)).toBeInTheDocument();
+    expect(screen.getByText(/Streak 5/)).toBeInTheDocument();
+    expect(screen.getByText('Done today')).toBeInTheDocument();
+  });
+
+  it('renders habit in Russian when saved language is ru', () => {
+    localStorage.setItem('habit-tracker-lang', 'ru');
+    const today = new Date().toISOString().split('T')[0];
+    const habit = {
+      _id: '2',
       title: 'Пить воду',
       frequency: 'daily',
       categoryId: { _id: 'cat1', name: 'Здоровье', color: '#4CAF50' },
@@ -23,7 +51,7 @@ describe('HabitItem', () => {
       stats: { percentage: 80, streak: 5 },
     };
 
-    render(<HabitItem habit={habit} />);
+    renderWithLang(<HabitItem habit={habit} />);
 
     expect(screen.getByText('Пить воду')).toBeInTheDocument();
     expect(screen.getByText(/Здоровье/)).toBeInTheDocument();

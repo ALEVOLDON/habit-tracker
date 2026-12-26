@@ -1,9 +1,11 @@
 ﻿import { useState, useCallback } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export const useAsync = () => {
   const [status, setStatus] = useState('idle');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const { t } = useLanguage();
 
   const execute = useCallback(async (asyncFn) => {
     setStatus('loading');
@@ -16,17 +18,17 @@ export const useAsync = () => {
       return responseData;
     } catch (err) {
       let errorMessage =
-        err?.response?.data?.message || err?.message || 'Что-то пошло не так. Попробуйте ещё раз.';
+        err?.response?.data?.message || err?.message || t('error.generic');
       if (err?.code === 'ECONNABORTED') {
-        errorMessage = 'Сервер не отвечает (таймаут). Возможно, бэкенд на Render просыпается или недоступен — попробуйте через минуту.';
+        errorMessage = t('error.timeout');
       } else if (!err?.response && err?.message === 'Network Error') {
-        errorMessage = 'Не удалось связаться с сервером. Проверьте подключение или статус бэкенда.';
+        errorMessage = t('error.network');
       }
       setError(errorMessage);
       setStatus('error');
       throw err;
     }
-  }, []);
+  }, [t]);
 
   return { execute, status, data, error, setData, isLoading: status === 'loading' };
 };

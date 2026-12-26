@@ -1,16 +1,19 @@
 ﻿import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useHabits } from '../context/HabitContext';
+import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import { AddHabitForm } from '../components/AddHabitForm';
 import { HabitList } from '../components/HabitList';
 import { CategoryFilter } from '../components/CategoryFilter';
 import { CategoryManager } from '../components/CategoryManager';
+import { LanguageToggle } from '../components/LanguageToggle';
 import { Link } from 'react-router-dom';
 
 const DashboardPage = () => {
   const { habits, fetchHabits, addHabit, isLoading, error } = useHabits();
   const { logout } = useAuth();
+  const { t } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -66,30 +69,33 @@ const DashboardPage = () => {
   return (
     <div className="page">
       <header className="page-header">
-        <div>
-          <h1>Трекер привычек</h1>
-          <p className="muted">Добавляйте привычки, отмечайте выполнение и управляйте категориями.</p>
-          <Link to="/" className="btn ghost" style={{ marginTop: '8px', display: 'inline-block' }}>На главную</Link>
+        <div className="page-header-info">
+          <h1>{t('dashboard.title')}</h1>
+          <p className="muted">{t('dashboard.subtitle')}</p>
         </div>
-        <button onClick={logout} className="secondary">Выйти</button>
+        <div className="header-actions dashboard-actions">
+          <LanguageToggle />
+          <Link to="/" className="btn ghost">{t('dashboard.homeLink')}</Link>
+          <button type="button" onClick={logout} className="secondary">{t('dashboard.logout')}</button>
+        </div>
       </header>
 
-      <section className="stats-grid" aria-label="Сводка">
+      <section className="stats-grid" aria-label={t('dashboard.stats.aria')}>
         <div className="stat-card">
           <div className="stat-value">{habits.length}</div>
-          <div className="stat-label">Всего привычек</div>
+          <div className="stat-label">{t('dashboard.stats.total')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{completedToday}/{habits.length}</div>
-          <div className="stat-label">Выполнено сегодня</div>
+          <div className="stat-label">{t('dashboard.stats.today')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{averageProgress}%</div>
-          <div className="stat-label">Средний прогресс</div>
+          <div className="stat-label">{t('dashboard.stats.avg')}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{bestStreak}</div>
-          <div className="stat-label">Лучший стрик</div>
+          <div className="stat-label">{t('dashboard.stats.streak')}</div>
         </div>
       </section>
 

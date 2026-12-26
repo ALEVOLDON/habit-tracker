@@ -1,6 +1,10 @@
-﻿export const CategoryFilter = ({ selectedCategory, onSelectCategory, categories, isLoading }) => {
+﻿import { useLanguage } from '../context/LanguageContext';
+
+export const CategoryFilter = ({ selectedCategory, onSelectCategory, categories, isLoading }) => {
+  const { t } = useLanguage();
+
   if (isLoading) {
-    return <div className="muted">Загружаем категории...</div>;
+    return <div className="muted">{t('filter.loading')}</div>;
   }
 
   return (
@@ -10,14 +14,14 @@
         onClick={() => onSelectCategory(null)}
         className={`filter-pill${selectedCategory === null ? ' active' : ''}`}
       >
-        Все
+        {t('filter.all')}
       </button>
       <button
         type="button"
         onClick={() => onSelectCategory('null')}
         className={`filter-pill${selectedCategory === 'null' ? ' active' : ''}`}
       >
-        Без категории
+        {t('filter.uncategorized')}
       </button>
       {categories?.map((cat) => (
         <button

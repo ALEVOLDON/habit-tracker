@@ -1,8 +1,10 @@
 ﻿import { useState, useEffect } from 'react';
 import { useHabits } from '../context/HabitContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export const HabitItem = ({ habit }) => {
   const { deleteHabit, checkHabit, updateHabit, isLoading } = useHabits();
+  const { t } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(habit.title);
   const [frequency, setFrequency] = useState(habit.frequency);
@@ -17,7 +19,7 @@ export const HabitItem = ({ habit }) => {
   }, [habit.title, habit.frequency]);
 
   const handleDelete = () => {
-    if (window.confirm(`Вы уверены, что хотите удалить привычку "${habit.title}"?`)) {
+    if (window.confirm(t('habit.confirmDelete', { title: habit.title }))) {
       deleteHabit(habit._id);
     }
   };
@@ -40,9 +42,9 @@ export const HabitItem = ({ habit }) => {
 
   return (
     <div className="habit-item">
-      <div>
+      <div className="habit-main">
         {isEditing ? (
-          <>
+          <div className="habit-edit-row">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -55,22 +57,22 @@ export const HabitItem = ({ habit }) => {
               disabled={isLoading}
               className="select-inline"
             >
-              <option value="daily">Ежедневно</option>
-              <option value="weekly">Еженедельно</option>
+              <option value="daily">{t('common.daily')}</option>
+              <option value="weekly">{t('common.weekly')}</option>
             </select>
-          </>
+          </div>
         ) : (
           <>
             <div className="habit-title">{habit.title}</div>
             <div className="habit-meta">
-              {habit.frequency === 'weekly' ? 'Еженедельно' : 'Ежедневно'}
+              {habit.frequency === 'weekly' ? t('common.weekly') : t('common.daily')}
               {habit.categoryId && habit.categoryId.name ? ` · ${habit.categoryId.name}` : ''}
-              {typeof percentage === 'number' ? ` · Прогресс ${percentage}%` : ''}
-              {typeof streak === 'number' ? ` · Стрик ${streak}` : ''}
+              {typeof percentage === 'number' ? ` · ${t('habit.progress', { pct: percentage })}` : ''}
+              {typeof streak === 'number' ? ` · ${t('habit.streak', { streak })}` : ''}
             </div>
             <div className="habit-meta">
               <span className={`badge ${doneToday ? 'badge-success' : 'badge-muted'}`}>
-                {doneToday ? 'Выполнено сегодня' : 'Ещё не выполнено сегодня'}
+                {doneToday ? t('habit.doneToday') : t('habit.notDoneToday')}
               </span>
             </div>
           </>
@@ -79,14 +81,14 @@ export const HabitItem = ({ habit }) => {
       <div className="habit-actions">
         {isEditing ? (
           <>
-            <button onClick={handleSave} disabled={isLoading} title="Сохранить изменения">✓</button>
-            <button onClick={handleCancel} disabled={isLoading} className="secondary" title="Отменить">✕</button>
+            <button type="button" onClick={handleSave} disabled={isLoading} title={t('habit.title.save')} aria-label={t('habit.title.save')}>✓</button>
+            <button type="button" onClick={handleCancel} disabled={isLoading} className="secondary" title={t('habit.title.cancel')} aria-label={t('habit.title.cancel')}>✕</button>
           </>
         ) : (
           <>
-            <button onClick={() => checkHabit(habit._id)} disabled={isLoading} title="Отметить выполнение">✓</button>
-            <button onClick={() => setIsEditing(true)} disabled={isLoading} title="Редактировать">✎</button>
-            <button onClick={handleDelete} disabled={isLoading} className="danger" title="Удалить">✕</button>
+            <button type="button" onClick={() => checkHabit(habit._id)} disabled={isLoading} title={t('habit.title.check')} aria-label={t('habit.title.check')}>✓</button>
+            <button type="button" onClick={() => setIsEditing(true)} disabled={isLoading} title={t('habit.title.edit')} aria-label={t('habit.title.edit')}>✎</button>
+            <button type="button" onClick={handleDelete} disabled={isLoading} className="danger" title={t('habit.title.delete')} aria-label={t('habit.title.delete')}>✕</button>
           </>
         )}
       </div>

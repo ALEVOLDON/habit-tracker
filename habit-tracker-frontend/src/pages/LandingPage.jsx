@@ -1,58 +1,69 @@
 ﻿import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { LanguageToggle } from '../components/LanguageToggle';
 import { Link } from 'react-router-dom';
-
-const features = [
-  'Трек привычек с категориями и частотой',
-  'Отметка выполнения и статистика',
-  'Простой интерфейс с быстрым редактированием',
-];
-
-const previewHabits = [
-  { title: 'Пить 2 л воды', meta: 'Ежедневно · Здоровье · Стрик 12', pct: 86, done: true },
-  { title: 'Утренняя зарядка', meta: 'Ежедневно · Спорт · Стрик 7', pct: 74, done: true },
-  { title: 'Читать 30 минут', meta: 'Ежедневно · Развитие · Стрик 4', pct: 60, done: false },
-];
-
-const steps = [
-  { num: '1', title: 'Добавьте привычку', desc: 'Укажите название, частоту (ежедневно или еженедельно) и категорию.' },
-  { num: '2', title: 'Отмечайте выполнение', desc: 'Фиксируйте прогресс одним кликом прямо из списка на дашборде.' },
-  { num: '3', title: 'Следите за стриком', desc: 'Наблюдайте процент выполнения за 30 дней и удерживайте ритм.' },
-];
 
 const LandingPage = () => {
   const { isAuthenticated } = useAuth();
-  const primaryCta = isAuthenticated ? { to: '/app', label: 'Перейти в приложение' } : { to: '/login', label: 'Начать' };
-  const secondaryCta = isAuthenticated ? { to: '/login', label: 'Сменить аккаунт' } : { to: '/register', label: 'Создать аккаунт' };
+  const { t } = useLanguage();
+
+  const features = [
+    t('landing.features.1'),
+    t('landing.features.2'),
+    t('landing.features.3'),
+  ];
+
+  const previewHabits = [
+    { title: t('landing.preview.habit1.title'), meta: t('landing.preview.habit1.meta'), pct: 86, done: true },
+    { title: t('landing.preview.habit2.title'), meta: t('landing.preview.habit2.meta'), pct: 74, done: true },
+    { title: t('landing.preview.habit3.title'), meta: t('landing.preview.habit3.meta'), pct: 60, done: false },
+  ];
+
+  const steps = [
+    { num: '1', title: t('landing.steps.1.title'), desc: t('landing.steps.1.desc') },
+    { num: '2', title: t('landing.steps.2.title'), desc: t('landing.steps.2.desc') },
+    { num: '3', title: t('landing.steps.3.title'), desc: t('landing.steps.3.desc') },
+  ];
+
+  const primaryCta = isAuthenticated
+    ? { to: '/app', label: t('landing.cta.openApp') }
+    : { to: '/login', label: t('landing.cta.start') };
+  const secondaryCta = isAuthenticated
+    ? { to: '/login', label: t('landing.cta.switchAccount') }
+    : { to: '/register', label: t('landing.cta.createAccount') };
 
   return (
     <div className="landing">
       <header className="landing-header">
-        <div className="brand">Habit Tracker</div>
-        <div className="cta-row">
-          <Link className="btn ghost" to="/">Главная</Link>
-          <Link className="btn" to="/app">Приложение</Link>
+        <div className="brand">{t('landing.brand')}</div>
+        <div className="header-actions">
+          <LanguageToggle />
+          <div className="cta-row">
+            <Link className="btn ghost nav-home-link" to="/">{t('landing.nav.home')}</Link>
+            <Link className="btn" to="/app">{t('landing.nav.app')}</Link>
+          </div>
         </div>
       </header>
 
       <section className="hero">
         <div className="hero-text">
-          <p className="label">Личный контроль привычек</p>
-          <h1>Отмечайте, анализируйте и держите ритм каждый день</h1>
-          <p className="muted">Создавайте привычки, отмечайте выполнение, управляйте категориями и следите за прогрессом в одном месте.</p>
-          <div className="cta-row">
+          <p className="label">{t('landing.label')}</p>
+          <h1>{t('landing.title')}</h1>
+          <p className="muted">{t('landing.subtitle')}</p>
+          <div className="cta-row hero-cta">
             <Link className="btn" to={primaryCta.to}>{primaryCta.label}</Link>
             <Link className="btn ghost" to={secondaryCta.to}>{secondaryCta.label}</Link>
           </div>
         </div>
         <div className="hero-card" aria-hidden="true">
           <div className="preview-header">
-            <strong>Сегодня · 2 из 3</strong>
+            <strong>{t('landing.preview.today')}</strong>
             <span>67%</span>
           </div>
           <div className="preview-list">
             {previewHabits.map((habit) => (
               <div className="preview-item" key={habit.title}>
-                <div style={{ flex: 1 }}>
+                <div className="preview-item-content">
                   <div className="preview-item-title">{habit.title}</div>
                   <div className="preview-item-meta">{habit.meta}</div>
                   <div className="preview-bar">
@@ -76,7 +87,7 @@ const LandingPage = () => {
       </section>
 
       <section className="steps-section">
-        <h2 className="steps-title">Как это работает</h2>
+        <h2 className="steps-title">{t('landing.steps.title')}</h2>
         <div className="steps-grid">
           {steps.map((step) => (
             <div className="step-card" key={step.num}>

@@ -1,6 +1,7 @@
 ﻿import React, { createContext, useContext, useState, useCallback } from 'react';
 import { api } from '../services/api';
 import { useAsync } from '../hooks/useAsync';
+import { useLanguage } from './LanguageContext';
 import { notificationService } from '../notificationService';
 
 const HabitContext = createContext();
@@ -32,6 +33,7 @@ export const useHabits = () => {
 export const HabitProvider = ({ children }) => {
   const [habits, setHabits] = useState([]);
   const { execute, isLoading, error } = useAsync();
+  const { t } = useLanguage();
 
   const fetchHabits = useCallback(async () => {
     try {
@@ -42,32 +44,32 @@ export const HabitProvider = ({ children }) => {
         setHabits([]);
       }
     } catch {
-      notificationService.error('Не удалось загрузить список привычек.');
+      notificationService.error(t('notify.fetchHabitsError'));
     }
-  }, [execute]);
+  }, [execute, t]);
 
   const addHabit = useCallback(async (habitData) => {
     try {
       const newHabit = await execute(() => api.createHabit(habitData));
       if (newHabit) {
         setHabits((prevHabits) => [...prevHabits, newHabit]);
-        notificationService.success('Привычка успешно добавлена!');
+        notificationService.success(t('notify.addHabitSuccess'));
         return newHabit;
       }
     } catch {
-      notificationService.error('Не удалось добавить привычку.');
+      notificationService.error(t('notify.addHabitError'));
     }
-  }, [execute]);
+  }, [execute, t]);
 
   const deleteHabit = useCallback(async (habitId) => {
     try {
       await execute(() => api.deleteHabit(habitId));
       setHabits((prevHabits) => prevHabits.filter((habit) => habit._id !== habitId));
-      notificationService.success('Привычка удалена.');
+      notificationService.success(t('notify.deleteHabitSuccess'));
     } catch {
-      notificationService.error('Не удалось удалить привычку.');
+      notificationService.error(t('notify.deleteHabitError'));
     }
-  }, [execute]);
+  }, [execute, t]);
 
   const updateHabit = useCallback(async (habitId, habitData) => {
     try {
@@ -76,12 +78,12 @@ export const HabitProvider = ({ children }) => {
         setHabits((prevHabits) =>
           prevHabits.map((habit) => (habit._id === habitId ? mergeHabit(habit, updatedHabit) : habit))
         );
-        notificationService.success('Привычка обновлена.');
+        notificationService.success(t('notify.updateHabitSuccess'));
       }
     } catch {
-      notificationService.error('Не удалось обновить привычку.');
+      notificationService.error(t('notify.updateHabitError'));
     }
-  }, [execute]);
+  }, [execute, t]);
 
   const checkHabit = useCallback(async (habitId) => {
     try {
@@ -90,12 +92,12 @@ export const HabitProvider = ({ children }) => {
         setHabits((prevHabits) =>
           prevHabits.map((habit) => (habit._id === habitId ? mergeHabit(habit, updatedHabit) : habit))
         );
-        notificationService.success('Готово! Так держать!');
+        notificationService.success(t('notify.checkHabitSuccess'));
       }
     } catch {
-      notificationService.error('Не удалось отметить привычку.');
+      notificationService.error(t('notify.checkHabitError'));
     }
-  }, [execute]);
+  }, [execute, t]);
 
   const value = {
     habits,

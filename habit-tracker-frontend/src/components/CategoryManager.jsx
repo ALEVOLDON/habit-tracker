@@ -1,11 +1,13 @@
 ﻿import { useState } from 'react';
 import { useAsync } from '../hooks/useAsync';
+import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import { CategoryItem } from './CategoryItem';
 
 export const CategoryManager = ({ categories, onCategoryChange }) => {
   const [newCategoryName, setNewCategoryName] = useState('');
   const { execute: createCategory, isLoading, error } = useAsync();
+  const { t } = useLanguage();
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -30,15 +32,15 @@ export const CategoryManager = ({ categories, onCategoryChange }) => {
 
   return (
     <div className="card">
-      <h4 className="card-title">Категории</h4>
+      <h4 className="card-title">{t('category.title')}</h4>
       <form onSubmit={handleCreate} className="category-form-row">
         <input
           type="text"
           value={newCategoryName}
           onChange={(e) => setNewCategoryName(e.target.value)}
-          placeholder="Название категории"
+          placeholder={t('category.placeholder')}
         />
-        <button type="submit" disabled={isLoading}>{isLoading ? '...' : 'Создать'}</button>
+        <button type="submit" disabled={isLoading}>{isLoading ? '...' : t('category.create')}</button>
       </form>
       {error && <p className="error">{error}</p>}
       <ul className="category-list">

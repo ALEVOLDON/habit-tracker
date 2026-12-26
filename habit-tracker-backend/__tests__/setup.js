@@ -9,10 +9,11 @@ beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   const uri = mongod.getUri();
   await mongoose.connect(uri);
-});
+}, 60000);
 
 // Очищаем базу данных после каждого теста
 afterEach(async () => {
+  if (!mongoose.connection.db) return;
   const collections = await mongoose.connection.db.collections();
   for (let collection of collections) {
     await collection.deleteMany();
@@ -27,4 +28,4 @@ afterAll(async () => {
   if (mongod) {
     await mongod.stop();
   }
-}); 
+}, 30000); 

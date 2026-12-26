@@ -107,7 +107,7 @@ router.patch('/:id', auth, validateCategoryUpdate, async (req, res) => {
     const category = await Category.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!category) {

@@ -236,7 +236,7 @@ router.patch('/:id', auth, validateHabitUpdate, async (req, res) => {
     const habit = await Habit.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!habit) {
